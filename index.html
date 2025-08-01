@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tic Tac Toe vs AI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 32px;
+    }
+
+    .status {
+      font-size: 20px;
+      margin: 10px 0;
+    }
+
+    .scoreboard {
+      margin: 10px 0;
+      font-size: 18px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 10px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: white;
+      border: 2px solid #333;
+      font-size: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .cell:hover {
+      background-color: #e0f7fa;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tic Tac Toe vs AI</h1>
+
+  <div class="scoreboard">
+    You (X): <span id="playerScore">0</span> |
+    AI (O): <span id="aiScore">0</span> |
+    Draws: <span id="drawScore">0</span>
+  </div>
+
+  <div class="status" id="status">Your Turn</div>
+
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <button onclick="restartGame()">Restart Game</button>
+
+  <script>
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+    const playerScoreText = document.getElementById("playerScore");
+    const aiScoreText = document.getElementById("aiScore");
+    const drawScoreText = document.getElementById("drawScore");
+
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let gameActive = true;
+    let playerScore = 0;
+    let aiScore = 0;
+    let drawScore = 0;
+
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    function handleCellClick(e) {
+      const index = e.target.getAttribute("data-index");
+      if (board[index] !== "" || !gameActive) return;
+
+      board[index] = "X";
+      e.target.textContent = "X";
+
+      if (checkWinner("X")) {
+        statusText.textContent = "You Win!";
+        playerScore++;
+        updateScores();
+        gameActive = false;
+        return;
+      }
+
+      if (board.every(cell => cell !== "")) {
+        statusText.textContent = "It's a Draw!";
+        drawScore++;
+        updateScores();
+        gameActive = false;
+        return;
+      }
+
+      statusText.textContent = "AI's Turn...";
+      setTimeout(aiMove, 500);
+    }
+
+    function aiMove() {
+      const emptyCells = board
+        .map((val, idx) => val === "" ? idx : null)
+        .filter(val => val !== null);
+
+      const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      board[randomIndex] = "O";
+      document.querySelector(`.cell[data-index="${randomIndex}"]`).textContent = "O";
+
+      if (checkWinner("O")) {
+        statusText.textContent = "AI Wins!";
+        aiScore++;
+        updateScores();
+        gameActive = false;
+      } else if (board.every(cell => cell !== "")) {
+        statusText.textContent = "It's a Draw!";
+        drawScore++;
+        updateScores();
+        gameActive = false;
+      } else {
+        statusText.textContent = "Your Turn";
+      }
+    }
+
+    function checkWinner(player) {
+      return winPatterns.some(pattern => {
+        return pattern.every(index => board[index] === player);
+      });
+    }
+
+    function updateScores() {
+      playerScoreText.textContent = playerScore;
+      aiScoreText.textContent = aiScore;
+      drawScoreText.textContent = drawScore;
+    }
+
+    function restartGame() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      cells.forEach(cell => cell.textContent = "");
+      statusText.textContent = "Your Turn";
+      gameActive = true;
+    }
+
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+  </script>
+</body>
+</html>
